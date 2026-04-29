@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Something for You 💌</title>
+
+<!-- ==============================
+     FONTS
+============================== -->
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+<style>
+/* ==============================
+   CSS VARIABLES & RESET
+============================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --rose:      #f4a7b9;
+  --blush:     #fce4ec;
+  --mauve:     #c2778a;
+  --plum:      #6b3a4d;
+  --deep:      #1a0a12;
+  --ink:       #2d1520;
+  --cream:     #fff8f0;
+  --glass:     rgba(255,255,255,0.08);
+  --glass-b:   rgba(255,255,255,0.14);
+  --shadow:    rgba(107,58,77,0.35);
+  --glow:      rgba(244,167,185,0.45);
+  --font-head: 'Cormorant Garamond', serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--deep);
+  color: var(--cream);
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ==============================
+   BACKGROUND NOISE TEXTURE
+============================== */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: 0.4;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ==============================
+   SCREENS
+============================== */
+.screen {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+  z-index: 10;
+  overflow-y: auto;
+}
+.screen.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* ==============================
+   PROGRESS BAR
+============================== */
+#progress-bar {
+  position: fixed; top: 0; left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--rose), var(--mauve));
+  transition: width 0.6s ease;
+  z-index: 1000;
+  box-shadow: 0 0 10px var(--glow);
+}
+
+/* ==============================
+   GRADIENT ORBS (BACKGROUND)
+============================== */
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 1;
+}
+.orb-1 { width: 400px; height: 400px; background: rgba(194,119,138,0.18); top: -100px; left: -100px; animation: drift 12s ease-in-out infinite alternate; }
+.orb-2 { width: 300px; height: 300px; background: rgba(107,58,77,0.25); bottom: -80px; right: -80px; animation: drift 15s ease-in-out infinite alternate-reverse; }
+.orb-3 { width: 200px; height: 200px; background: rgba(244,167,185,0.12); top: 40%; left: 50%; animation: drift 10s ease-in-out infinite alternate; }
+
+@keyframes drift { from { transform: translate(0,0); } to { transform: translate(30px, 20px); } }
+
+/* ==============================
+   TYPOGRAPHY
+============================== */
+.title-xl {
+  font-family: var(--font-head);
+  font-size: clamp(2.4rem, 8vw, 4.5rem);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--cream);
+  letter-spacing: -0.01em;
+}
+.title-lg {
+  font-family: var(--font-head);
+  font-size: clamp(1.8rem, 6vw, 3rem);
+  font-weight: 400;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--cream);
+}
+.body-text {
+  font-family: var(--font-body);
+  font-size: clamp(0.9rem, 3vw, 1.05rem);
+  color: rgba(255,248,240,0.7);
+  text-align: center;
+  line-height: 1.65;
+  max-width: 420px;
+}
+.accent { color: var(--rose); }
+
+/* ==============================
+   BUTTONS
+============================== */
+.btn {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 14px 38px;
+  border: none; outline: none;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.3s ease, background 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--rose), var(--mauve));
+  color: var(--deep);
+  box-shadow: 0 0 24px var(--glow), 0 4px 20px var(--shadow);
+  animation: pulse-glow 2.5s ease-in-out infinite;
+}
+.btn-primary:hover { transform: scale(1.05); box-shadow: 0 0 40px var(--glow), 0 8px 30px var(--shadow); }
+.btn-secondary {
+  background: var(--glass);
+  color: var(--cream);
+  border: 1px solid rgba(244,167,185,0.3);
+  backdrop-filter: blur(10px);
+}
+.btn-secondary:hover { background: var(--glass-b); transform: scale(1.03); }
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 24px var(--glow), 0 4px 20px var(--shadow); }
+  50%       { box-shadow: 0 0 40px var(--glow), 0 8px 30px var(--shadow); }
+}
+
+/* ==============================
+   CARD / GLASS PANEL
+============================== */
+.card {
+  background: var(--glass);
+  border: 1px solid rgba(244,167,185,0.15);
+  border-radius: 24px;
+  padding: 28px 24px;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.35);
+  width: 100%; max-width: 480px;
+}
+
+/* ==============================
+   FADE-IN HELPER
+============================== */
+.fade-in {
+  animation: fadeIn 0.8s ease forwards;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+.stagger > * { opacity: 0; animation: fadeIn 0.7s ease forwards; }
+.stagger > *:nth-child(1) { animation-delay: 0.1s; }
+.stagger > *:nth-child(2) { animation-delay: 0.3s; }
+.stagger > *:nth-child(3) { animation-delay: 0.5s; }
+.stagger > *:nth-child(4) { animation-delay: 0.7s; }
+.stagger > *:nth-child(5) { animation-delay: 0.9s; }
+
+/* ==============================
+   SCREEN 0 — LANDING
+============================== */
+#screen-0 { gap: 28px; }
+#screen-0 .subtitle {
+  font-family: var(--font-head);
+  font-size: clamp(1rem, 3.5vw, 1.3rem);
+  color: rgba(255,248,240,0.55);
+  text-align: center;
+  font-style: italic;
+}
+
+/* ==============================
+   SCREEN 1 — QUIZ
+============================== */
+.quiz-question {
+  font-family: var(--font-head);
+  font-size: clamp(1.2rem, 4vw, 1.6rem);
+  text-align: center;
+  margin-bottom: 20px;
+  font-style: italic;
+}
+.quiz-options { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.quiz-option {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  padding: 13px 20px;
+  background: var(--glass);
+  border: 1px solid rgba(244,167,185,0.2);
+  border-radius: 14px;
+  color: var(--cream);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.25s ease;
+  backdrop-filter: blur(8px);
+}
+.quiz-option:hover { background: var(--glass-b); border-color: var(--rose); transform: translateX(4px); }
+.quiz-option.correct { background: rgba(244,167,185,0.2); border-color: var(--rose); }
+.quiz-option.wrong { background: rgba(255,80,80,0.12); border-color: rgba(255,80,80,0.4); }
+.quiz-feedback {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 12px 16px;
+  border-radius: 12px;
+  margin-top: 10px;
+  display: none;
+}
+.quiz-feedback.show { display: block; animation: fadeIn 0.4s ease; }
+.quiz-feedback.correct-fb { background: rgba(244,167,185,0.15); color: var(--rose); }
+.quiz-feedback.wrong-fb { background: rgba(255,120,120,0.12); color: #ff9090; }
+
+.progress-dots { display: flex; gap: 8px; justify-content: center; margin-bottom: 20px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,248,240,0.2); transition: background 0.3s; }
+.dot.active { background: var(--rose); box-shadow: 0 0 8px var(--glow); }
+
+/* ==============================
+   SCREEN 2 — CHAT
+============================== */
+.chat-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 18px;
+  background: rgba(107,58,77,0.4);
+  border-bottom: 1px solid rgba(244,167,185,0.1);
+  border-radius: 20px 20px 0 0;
+}
+.chat-avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--rose), var(--plum));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+}
+.chat-name { font-size: 0.9rem; font-weight: 500; }
+.chat-status { font-size: 0.72rem; color: var(--rose); }
+
+.chat-body {
+  padding: 16px;
+  min-height: 260px;
+  max-height: 320px;
+  overflow-y: auto;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.chat-body::-webkit-scrollbar { width: 4px; }
+.chat-body::-webkit-scrollbar-thumb { background: var(--mauve); border-radius: 4px; }
+
+.bubble {
+  max-width: 78%;
+  padding: 10px 14px;
+  border-radius: 18px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  opacity: 0;
+  animation: bubbleIn 0.4s ease forwards;
+}
+@keyframes bubbleIn { from { opacity: 0; transform: scale(0.88); } to { opacity: 1; transform: scale(1); } }
+
+.bubble.them {
+  background: rgba(107,58,77,0.5);
+  border: 1px solid rgba(244,167,185,0.15);
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+}
+.bubble.me {
+  background: linear-gradient(135deg, rgba(194,119,138,0.5), rgba(107,58,77,0.6));
+  border: 1px solid rgba(244,167,185,0.2);
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+}
+
+.typing-indicator {
+  display: flex; gap: 5px; align-items: center;
+  padding: 10px 14px;
+  background: rgba(107,58,77,0.4);
+  border-radius: 18px;
+  border-bottom-left-radius: 4px;
+  width: fit-content;
+  opacity: 0;
+}
+.typing-indicator.show { opacity: 1; animation: fadeIn 0.3s ease; }
+.typing-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--rose); opacity: 0.6;
+  animation: typingBounce 1s infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.15s; }
+.typing-dot:nth-child(3) { animation-delay: 0.3s; }
+@keyframes typingBounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-5px); } }
+
+/* ==============================
+   SCREEN 2.5 — PLAYLIST
+============================== */
+.playlist-container {
+  width: 100%; max-width: 380px;
+  background: var(--glass);
+  border: 1px solid rgba(244,167,185,0.2);
+  border-radius: 20px;
+  overflow: hidden;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 0 40px rgba(244,167,185,0.12), 0 8px 40px rgba(0,0,0,0.4);
+  transform: scale(0.92); opacity: 0;
+  transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.5s ease;
+}
+.playlist-container.revealed { transform: scale(1); opacity: 1; }
+.playlist-container iframe { display: block; width: 100%; border: none; }
+
+.playlist-note {
+  font-family: var(--font-head);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: rgba(255,248,240,0.6);
+  text-align: center;
+  padding: 12px 16px;
+  border-top: 1px solid rgba(244,167,185,0.1);
+}
+
+/* ==============================
+   SCREEN 3 — MINI GAME (HEART CATCH)
+============================== */
+#game-canvas-wrap {
+  position: relative;
+  width: 100%; max-width: 380px;
+  height: 340px;
+  background: var(--glass);
+  border: 1px solid rgba(244,167,185,0.15);
+  border-radius: 20px;
+  overflow: hidden;
+  backdrop-filter: blur(8px);
+}
+.heart-particle {
+  position: absolute;
+  font-size: 1.6rem;
+  cursor: pointer;
+  user-select: none;
+  animation: floatUp linear forwards;
+  transform-origin: center;
+}
+@keyframes floatUp {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(-360px) rotate(20deg); opacity: 0; }
+}
+
+#score-display {
+  font-family: var(--font-head);
+  font-size: 1.1rem;
+  color: var(--rose);
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+/* ==============================
+   SCREEN 4 — HIDDEN MESSAGES
+============================== */
+.hidden-notes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  width: 100%; max-width: 380px;
+}
+.note-envelope {
+  aspect-ratio: 1;
+  background: var(--glass);
+  border: 1px solid rgba(244,167,185,0.2);
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+.note-envelope:hover { transform: scale(1.06); border-color: var(--rose); }
+.note-envelope.opened { background: rgba(244,167,185,0.15); border-color: var(--rose); }
+.note-envelope .note-text {
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(107,58,77,0.9), rgba(26,10,18,0.95));
+  display: flex; align-items: center; justify-content: center;
+  padding: 10px;
+  font-family: var(--font-head);
+  font-style: italic;
+  font-size: 0.78rem;
+  color: var(--cream);
+  text-align: center;
+  line-height: 1.4;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+  border-radius: 15px;
+}
+.note-envelope.opened .note-text { opacity: 1; transform: scale(1); }
+.notes-progress { font-size: 0.8rem; color: rgba(255,248,240,0.45); text-align: center; margin-top: 12px; }
+
+/* ==============================
+   SCREEN 5 — THE QUESTION
+============================== */
+#the-question { gap: 32px; }
+
+.question-line {
+  font-family: var(--font-head);
+  font-size: clamp(1.4rem, 5vw, 2.2rem);
+  font-style: italic;
+  text-align: center;
+  color: var(--cream);
+  opacity: 0;
+  line-height: 1.3;
+}
+.big-question {
+  font-family: var(--font-head);
+  font-size: clamp(1.8rem, 6vw, 3rem);
+  font-weight: 600;
+  text-align: center;
+  color: var(--rose);
+  opacity: 0;
+  text-shadow: 0 0 30px var(--glow);
+}
+
+.answer-buttons { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; opacity: 0; }
+.btn-yes {
+  background: linear-gradient(135deg, var(--rose), var(--mauve));
+  color: var(--deep);
+  font-size: 1rem; font-weight: 600;
+  padding: 16px 48px;
+  border: none; border-radius: 100px;
+  cursor: pointer;
+  box-shadow: 0 0 30px var(--glow);
+  transition: transform 0.2s, box-shadow 0.3s;
+  font-family: var(--font-body);
+  letter-spacing: 0.04em;
+}
+.btn-yes:hover { transform: scale(1.07); box-shadow: 0 0 50px var(--glow); }
+.btn-no {
+  background: transparent;
+  color: rgba(255,248,240,0.4);
+  font-size: 0.9rem;
+  padding: 14px 28px;
+  border: 1px solid rgba(255,248,240,0.15);
+  border-radius: 100px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: all 0.2s;
+  position: relative;
+}
+.btn-no:hover { color: rgba(255,248,240,0.6); }
+
+/* ==============================
+   FINAL SCREEN — YES!
+============================== */
+#screen-yes { gap: 24px; z-index: 999; }
+.final-message {
+  font-family: var(--font-head);
+  font-size: clamp(1.6rem, 6vw, 3rem);
+  font-style: italic;
+  text-align: center;
+  color: var(--cream);
+  line-height: 1.3;
+}
+.final-sub {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: rgba(255,248,240,0.55);
+  text-align: center;
+}
+.hearts-burst { font-size: 2rem; text-align: center; letter-spacing: 6px; animation: heartPulse 1.2s ease-in-out infinite; }
+@keyframes heartPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+
+/* ==============================
+   CONFETTI
+============================== */
+#confetti-canvas {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ==============================
+   SCREEN TRANSITION
+============================== */
+.screen-transition {
+  position: fixed; inset: 0;
+  background: var(--deep);
+  z-index: 500;
+  pointer-events: none;
+  opacity: 0;
+}
+.screen-transition.flash {
+  animation: transFlash 0.6s ease forwards;
+}
+@keyframes transFlash {
+  0% { opacity: 0; }
+  40% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+/* ==============================
+   MOBILE TWEAKS
+============================== */
+@media (max-width: 420px) {
+  .card { padding: 20px 16px; }
+  .chat-body { max-height: 260px; }
+  .hidden-notes-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Background Orbs -->
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- Progress Bar -->
+<div id="progress-bar" style="width:0%"></div>
+
+<!-- Screen Transition Flash -->
+<div class="screen-transition" id="trans-flash"></div>
+
+<!-- Confetti Canvas -->
+<canvas id="confetti-canvas"></canvas>
+
+
+<!-- ==============================
+     SCREEN 0 — LANDING
+     EDIT HER NAME HERE → change "Ada" to her name
+============================== -->
+<div class="screen active stagger" id="screen-0">
+  <p class="title-xl">Hey <span class="accent">Nkem</span>…</p>
+  <p class="subtitle">I made something for you.</p>
+  <p class="body-text">But you'll have to play along.</p>
+  <button class="btn btn-primary" onclick="goToScreen(1)">Start ✨</button>
+</div>
+
+
+<!-- ==============================
+     SCREEN 1 — QUIZ
+     EDIT QUESTIONS HERE
+============================== -->
+<div class="screen" id="screen-1">
+  <div class="card" style="max-width:440px">
+    <!-- Progress dots -->
+    <div class="progress-dots" id="quiz-dots">
+      <div class="dot active" id="dot-0"></div>
+      <div class="dot" id="dot-1"></div>
+      <div class="dot" id="dot-2"></div>
+    </div>
+
+    <div id="quiz-area">
+      <!-- Question rendered by JS -->
+    </div>
+  </div>
+</div>
+
+
+<!-- ==============================
+     SCREEN 2 — MEMORY LANE CHAT
+     EDIT MESSAGES HERE (in JS section below)
+============================== -->
+<div class="screen" id="screen-2">
+  <p class="body-text" style="margin-bottom:16px; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.1em; color:rgba(255,248,240,0.4)">A little memory lane 🛤️</p>
+  <div class="card" style="padding:0; overflow:hidden; max-width:440px; width:100%">
+    <div class="chat-header">
+      <!-- EDIT HER NAME HERE -->
+      <div class="chat-avatar">💌</div>
+      <div>
+        <div class="chat-name">Nkem</div>
+        <div class="chat-status">Online now</div>
+      </div>
+    </div>
+    <div class="chat-body" id="chat-body">
+      <div class="typing-indicator" id="typing">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+    </div>
+  </div>
+  <button class="btn btn-secondary" id="chat-next-btn" style="display:none; margin-top:20px;" onclick="goToScreen(2.5)">Continue →</button>
+</div>
+
+
+<!-- ==============================
+     SCREEN 2.5 — SPOTIFY PLAYLIST
+     EDIT PLAYLIST LINK HERE → replace PLAYLIST_ID
+============================== -->
+<div class="screen" id="screen-2p5">
+  <div style="display:flex; flex-direction:column; align-items:center; gap:24px; width:100%; max-width:440px" class="stagger">
+    <p class="title-lg">This song has been<br><span class="accent">on my mind…</span></p>
+
+    <p class="body-text">
+      I think it says what I've been trying to say better than I ever could.
+    </p>
+
+    <button class="btn btn-primary" id="playlist-reveal-btn" onclick="revealPlaylist()">
+      Play the Song 🎧
+    </button>
+
+    <div class="playlist-container" id="playlist-box">
+      <!-- Song Cover Art Card -->
+      <div style="display:flex; align-items:center; gap:16px; padding:16px 18px;">
+        <div style="position:relative; flex-shrink:0;">
+          <img
+            src="https://cdn-images.dzcdn.net/images/cover/52904856139e73a9fbcbdabd156eaa67/200x200-000000-80-0-0.jpg"
+            alt="Nonchalant - SHON cover art"
+            style="width:80px; height:80px; border-radius:10px; object-fit:cover; box-shadow:0 4px 20px rgba(0,0,0,0.5);"
+          />
+          <!-- Vinyl spin ring -->
+          <div style="position:absolute;inset:-4px;border-radius:14px;border:1px solid rgba(244,167,185,0.25);pointer-events:none;"></div>
+        </div>
+        <div style="flex:1; text-align:left;">
+          <p style="font-family:var(--font-head);font-size:1.15rem;font-weight:600;color:var(--cream);margin-bottom:3px;">Nonchalant</p>
+          <p style="font-family:var(--font-body);font-size:0.8rem;color:var(--rose);margin-bottom:8px;letter-spacing:0.04em;">SHON · 2024</p>
+          <a
+            href="https://open.spotify.com/track/6LJaVpmS18XobuAZfKfC0N"
+            target="_blank"
+            style="display:inline-flex;align-items:center;gap:6px;background:rgba(30,215,96,0.15);border:1px solid rgba(30,215,96,0.35);color:#1ed760;font-family:var(--font-body);font-size:0.75rem;font-weight:500;letter-spacing:0.05em;padding:6px 14px;border-radius:100px;text-decoration:none;transition:background 0.2s;"
+            onmouseover="this.style.background='rgba(30,215,96,0.25)'"
+            onmouseout="this.style.background='rgba(30,215,96,0.15)'">
+            ▶ Play on Spotify
+          </a>
+        </div>
+      </div>
+      <div class="playlist-note">
+        This song says something I didn't know how to say directly.
+      </div>
+    </div>
+
+    <button class="btn btn-secondary" id="playlist-next-btn" style="display:none;" onclick="goToScreen(3)">
+      Keep going →
+    </button>
+  </div>
+</div>
+
+
+<!-- ==============================
+     SCREEN 3 — MINI GAME (HEART CATCH)
+============================== -->
+<div class="screen" id="screen-3">
+  <div style="display:flex; flex-direction:column; align-items:center; gap:16px; width:100%">
+    <p class="title-lg" style="font-size:clamp(1.4rem,5vw,2rem)">Catch the <span class="accent">hearts</span> 💕</p>
+    <p class="body-text" style="font-size:0.85rem">Tap 15 hearts to continue. Go!</p>
+    <div id="score-display">Hearts caught: <span id="score-num">0</span> / 15</div>
+    <div id="game-canvas-wrap"></div>
+    <p style="font-size:0.75rem; color:rgba(255,248,240,0.3); margin-top:4px;">Tap fast — they float away!</p>
+  </div>
+</div>
+
+
+<!-- ==============================
+     SCREEN 4 — HIDDEN MESSAGES
+     EDIT NOTES HERE (in JS section below)
+============================== -->
+<div class="screen" id="screen-4">
+  <div style="display:flex; flex-direction:column; align-items:center; gap:20px; width:100%; max-width:440px">
+    <p class="title-lg" style="font-size:clamp(1.4rem,5vw,2rem)">Tap the <span class="accent">envelopes</span> 💌</p>
+    <p class="body-text" style="font-size:0.85rem">I left some things unsaid. Until now.</p>
+    <div class="hidden-notes-grid" id="notes-grid"></div>
+    <p class="notes-progress" id="notes-progress">0 / 6 opened</p>
+    <button class="btn btn-secondary" id="notes-next-btn" style="display:none;" onclick="goToScreen(5)">I'm ready for the question →</button>
+  </div>
+</div>
+
+
+<!-- ==============================
+     SCREEN 5 — THE BIG QUESTION
+============================== -->
+<div class="screen" id="screen-5" id2="the-question">
+  <div style="display:flex; flex-direction:column; align-items:center; gap:20px; width:100%; max-width:440px; text-align:center;">
+    <p class="question-line" id="q-line-1">"So… after all this…"</p>
+    <p class="question-line" id="q-line-2">"I think you already know what I'm about to ask."</p>
+    <p class="big-question" id="q-big">Will you be my girlfriend? 🌸</p>
+    <div class="answer-buttons" id="answer-buttons">
+      <button class="btn-yes" onclick="handleYes()">Yes 😊</button>
+      <button class="btn-no" id="btn-no" onclick="handleNo(this)">No 😒</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ==============================
+     FINAL SCREEN — YES!
+     EDIT FINAL MESSAGE HERE
+============================== -->
+<div class="screen" id="screen-yes">
+  <div style="display:flex; flex-direction:column; align-items:center; gap:20px; width:100%; max-width:440px" class="stagger">
+    <div class="hearts-burst">💗 💕 💗</div>
+    <!-- EDIT FINAL MESSAGE HERE -->
+    <p class="final-message">You just made me the <span class="accent">happiest person</span> alive.</p>
+    <p class="body-text">Official now. No take-backs. 😌</p>
+    <p class="final-sub">Play the song while you think about it.</p>
+
+    <button class="btn btn-primary" onclick="toggleFinalPlaylist()">
+      Play the Song 🎧
+    </button>
+
+    <div class="playlist-container" id="final-playlist" style="width:100%; max-width:380px">
+      <!-- Song Cover Art Card -->
+      <div style="display:flex; align-items:center; gap:16px; padding:16px 18px;">
+        <div style="position:relative; flex-shrink:0;">
+          <img
+            src="https://cdn-images.dzcdn.net/images/cover/52904856139e73a9fbcbdabd156eaa67/200x200-000000-80-0-0.jpg"
+            alt="Nonchalant - SHON cover art"
+            style="width:80px; height:80px; border-radius:10px; object-fit:cover; box-shadow:0 4px 20px rgba(0,0,0,0.5);"
+          />
+          <div style="position:absolute;inset:-4px;border-radius:14px;border:1px solid rgba(244,167,185,0.25);pointer-events:none;"></div>
+        </div>
+        <div style="flex:1; text-align:left;">
+          <p style="font-family:var(--font-head);font-size:1.15rem;font-weight:600;color:var(--cream);margin-bottom:3px;">Nonchalant</p>
+          <p style="font-family:var(--font-body);font-size:0.8rem;color:var(--rose);margin-bottom:8px;letter-spacing:0.04em;">SHON · 2024</p>
+          <a
+            href="https://open.spotify.com/track/6LJaVpmS18XobuAZfKfC0N"
+            target="_blank"
+            style="display:inline-flex;align-items:center;gap:6px;background:rgba(30,215,96,0.15);border:1px solid rgba(30,215,96,0.35);color:#1ed760;font-family:var(--font-body);font-size:0.75rem;font-weight:500;letter-spacing:0.05em;padding:6px 14px;border-radius:100px;text-decoration:none;transition:background 0.2s;"
+            onmouseover="this.style.background='rgba(30,215,96,0.25)'"
+            onmouseout="this.style.background='rgba(30,215,96,0.15)'">
+            ▶ Play on Spotify
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+/* ==============================
+   STATE
+============================== */
+let currentScreen = 0;
+let quizIndex = 0;
+let quizScore = 0;
+let gameScore = 0;
+let gameRunning = false;
+let notesOpened = 0;
+const TOTAL_NOTES = 6;
+let noClickCount = 0;
+
+
+/* ==============================
+   QUIZ DATA
+   EDIT QUESTIONS HERE
+============================== */
+const quizQuestions = [
+  {
+    question: "What's the one thing I always do when I'm nervous?",
+    options: [
+      { text: "Go quiet and stare into the distance", correct: false, wrong: "Haha, close… but no. I actually get louder. 😅" },
+      { text: "Talk too much and make terrible jokes", correct: true, funny: "✅ Correct. You've clearly been paying attention." },
+      { text: "Eat everything in sight", correct: false, wrong: "I wish. Stress eating would be more productive honestly." },
+      { text: "Pretend everything is fine", correct: false, wrong: "I mean… also sometimes true. But not the answer here." }
+    ]
+  },
+  {
+    question: "What would I pick for a first date?",
+    options: [
+      { text: "Fancy restaurant, suits and everything", correct: false, wrong: "Nope. Too stiff. I'd spill something within 5 minutes." },
+      { text: "A walk, good food, and even better conversation", correct: true, funny: "✅ You know me already. This is a good sign." },
+      { text: "A movie (no talking, perfect)", correct: false, wrong: "What's the point if we're not talking? Not me." },
+      { text: "Mini golf obviously", correct: false, wrong: "Mini golf is funny but I'd lose badly. Not a great start." }
+    ]
+  },
+  {
+    question: "How long did this little thing take me to make?",
+    options: [
+      { text: "20 minutes. You just typed stuff.", correct: false, wrong: "Ouch. Way longer than that, just so you know." },
+      { text: "Too long. Longer than it should have.", correct: true, funny: "✅ Yes. Way too long. You're worth it though." },
+      { text: "I hired someone, let's be honest", correct: false, wrong: "No, this is embarrassingly handmade. For you." },
+      { text: "About 3 days of deleting and rewriting", correct: false, wrong: "Almost! But the one above is more accurate." }
+    ]
+  }
+];
+
+
+/* ==============================
+   CHAT MESSAGES
+   EDIT MESSAGES HERE
+   Format: { side: 'them' | 'me', text: '...', delay: ms }
+============================== */
+const chatMessages = [
+  { side: 'me',   text: "Hey… so I've been wanting to say something for a while.", delay: 1000 },
+  { side: 'them', text: "Wait — did you just build a whole interactive thing to say it?", delay: 2400 },
+  { side: 'me',   text: "…maybe.", delay: 3600 },
+  { side: 'them', text: "That's either very sweet or very extra 😭", delay: 5000 },
+  { side: 'me',   text: "I'm choosing to believe it's sweet.", delay: 6200 },
+  { side: 'me',   text: "Look, I like talking to you. I like the random conversations. The way you laugh at things before they're even funny.", delay: 7800 },
+  { side: 'them', text: "Okay okay. Keep going.", delay: 10500 },
+  { side: 'me',   text: "I just think we should stop pretending this is normal. Because it's not. And I mean that in the best way.", delay: 12000 },
+  { side: 'them', text: "…so what exactly are you saying?", delay: 14200 },
+  { side: 'me',   text: "Keep playing and you'll find out. 😏", delay: 15500 }
+];
+
+
+/* ==============================
+   HIDDEN NOTES DATA
+   EDIT NOTES HERE
+============================== */
+const hiddenNotes = [
+  "Your laugh is genuinely unfair.",
+  "I've rehearsed this conversation like 7 times.",
+  "You make ordinary things feel a bit different.",
+  "I'm terrified you'll say no. Still doing it.",
+  "This entire thing is basically a very elaborate 'hey.'",
+  "You deserve someone who tries. I'd like that to be me."
+];
+
+
+/* ==============================
+   SCREEN MANAGEMENT
+============================== */
+const screenMap = {
+  0: 'screen-0',
+  1: 'screen-1',
+  2: 'screen-2',
+  2.5: 'screen-2p5',
+  3: 'screen-3',
+  4: 'screen-4',
+  5: 'screen-5',
+  'yes': 'screen-yes'
+};
+
+const progressMap = { 0:0, 1:14, 2:28, 2.5:42, 3:57, 4:71, 5:85, 'yes':100 };
+
+function goToScreen(next) {
+  const flash = document.getElementById('trans-flash');
+  flash.classList.add('flash');
+  setTimeout(() => {
+    // Hide current
+    document.querySelectorAll('.screen.active').forEach(s => s.classList.remove('active'));
+    // Show next
+    const nextEl = document.getElementById(screenMap[next]);
+    if (nextEl) nextEl.classList.add('active');
+    currentScreen = next;
+    // Progress bar
+    document.getElementById('progress-bar').style.width = (progressMap[next] || 0) + '%';
+    // Init screen
+    initScreen(next);
+    flash.classList.remove('flash');
+    window.scrollTo(0,0);
+  }, 300);
+}
+
+function initScreen(n) {
+  if (n === 1) initQuiz();
+  if (n === 2) initChat();
+  if (n === 3) initGame();
+  if (n === 4) initNotes();
+  if (n === 5) initQuestion();
+}
+
+
+/* ==============================
+   QUIZ LOGIC
+============================== */
+function initQuiz() {
+  quizIndex = 0;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = quizQuestions[quizIndex];
+  const area = document.getElementById('quiz-area');
+
+  // Update dots
+  document.querySelectorAll('.dot').forEach((d,i) => {
+    d.classList.toggle('active', i <= quizIndex);
+  });
+
+  area.innerHTML = `
+    <p class="quiz-question">${q.question}</p>
+    <div class="quiz-options">
+      ${q.options.map((o, i) => `
+        <button class="quiz-option" onclick="selectOption(${i})">${o.text}</button>
+      `).join('')}
+    </div>
+    <div class="quiz-feedback" id="qfeedback"></div>
+  `;
+}
+
+function selectOption(idx) {
+  const q = quizQuestions[quizIndex];
+  const opt = q.options[idx];
+  const btns = document.querySelectorAll('.quiz-option');
+  const fb = document.getElementById('qfeedback');
+
+  btns.forEach(b => b.style.pointerEvents = 'none');
+
+  if (opt.correct) {
+    btns[idx].classList.add('correct');
+    fb.textContent = opt.funny;
+    fb.className = 'quiz-feedback correct-fb show';
+    setTimeout(() => {
+      quizIndex++;
+      if (quizIndex < quizQuestions.length) {
+        renderQuestion();
+      } else {
+        setTimeout(() => goToScreen(2), 400);
+      }
+    }, 1200);
+  } else {
+    btns[idx].classList.add('wrong');
+    fb.textContent = opt.wrong;
+    fb.className = 'quiz-feedback wrong-fb show';
+    setTimeout(() => {
+      btns.forEach(b => { b.style.pointerEvents = ''; b.classList.remove('wrong','correct'); });
+      fb.className = 'quiz-feedback';
+    }, 1600);
+  }
+}
+
+
+/* ==============================
+   CHAT LOGIC
+============================== */
+function initChat() {
+  const body = document.getElementById('chat-body');
+  body.innerHTML = `
+    <div class="typing-indicator" id="typing">
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+    </div>
+  `;
+  document.getElementById('chat-next-btn').style.display = 'none';
+
+  let i = 0;
+  function showNext() {
+    if (i >= chatMessages.length) {
+      document.getElementById('typing').style.display = 'none';
+      document.getElementById('chat-next-btn').style.display = 'inline-block';
+      document.getElementById('chat-next-btn').style.animation = 'fadeIn 0.5s ease forwards';
+      return;
+    }
+    const msg = chatMessages[i];
+    const typing = document.getElementById('typing');
+
+    // Show typing indicator for 'them' messages
+    if (msg.side === 'them') {
+      typing.classList.add('show');
+    }
+
+    setTimeout(() => {
+      typing.classList.remove('show');
+      const bubble = document.createElement('div');
+      bubble.className = `bubble ${msg.side}`;
+      bubble.textContent = msg.text;
+      body.insertBefore(bubble, typing);
+      body.scrollTop = body.scrollHeight;
+      i++;
+      showNext();
+    }, msg.delay - (i > 0 ? chatMessages[i-1].delay : 0));
+  }
+
+  // Start with delay offset from zero
+  let elapsed = 0;
+  chatMessages.forEach((msg, idx) => {
+    setTimeout(() => {
+      const typing = document.getElementById('typing');
+      if (msg.side === 'them') typing.classList.add('show');
+      setTimeout(() => {
+        if (!document.getElementById('typing')) return;
+        typing.classList.remove('show');
+        const bubble = document.createElement('div');
+        bubble.className = `bubble ${msg.side}`;
+        bubble.textContent = msg.text;
+        body.insertBefore(bubble, typing);
+        body.scrollTop = body.scrollHeight;
+        if (idx === chatMessages.length - 1) {
+          setTimeout(() => {
+            typing.style.display = 'none';
+            const btn = document.getElementById('chat-next-btn');
+            btn.style.display = 'inline-block';
+            btn.style.animation = 'fadeIn 0.5s ease forwards';
+          }, 600);
+        }
+      }, msg.side === 'them' ? 900 : 200);
+    }, msg.delay);
+  });
+}
+
+
+/* ==============================
+   PLAYLIST REVEAL
+============================== */
+function revealPlaylist() {
+  const box = document.getElementById('playlist-box');
+  const btn = document.getElementById('playlist-reveal-btn');
+  box.classList.add('revealed');
+  btn.style.display = 'none';
+  setTimeout(() => {
+    const nb = document.getElementById('playlist-next-btn');
+    nb.style.display = 'inline-block';
+    nb.style.animation = 'fadeIn 0.5s ease forwards';
+  }, 900);
+}
+
+
+/* ==============================
+   MINI GAME (HEART CATCH)
+============================== */
+function initGame() {
+  gameScore = 0;
+  gameRunning = true;
+  document.getElementById('score-num').textContent = '0';
+  const wrap = document.getElementById('game-canvas-wrap');
+  wrap.innerHTML = '';
+  spawnHearts();
+}
+
+function spawnHearts() {
+  if (!gameRunning) return;
+  const wrap = document.getElementById('game-canvas-wrap');
+  const emojis = ['💕','💗','💖','💓','💞','🌸','✨'];
+  const heart = document.createElement('div');
+  heart.className = 'heart-particle';
+  heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+  const x = Math.random() * (wrap.offsetWidth - 40);
+  heart.style.left = x + 'px';
+  heart.style.bottom = '-20px';
+  const dur = 2.5 + Math.random() * 2;
+  heart.style.animationDuration = dur + 's';
+  heart.addEventListener('click', (e) => {
+    e.stopPropagation();
+    heart.style.pointerEvents = 'none';
+    heart.style.fontSize = '2.2rem';
+    heart.style.opacity = '0';
+    heart.style.transition = 'all 0.2s ease';
+    gameScore++;
+    document.getElementById('score-num').textContent = gameScore;
+    if (gameScore >= 15) {
+      gameRunning = false;
+      setTimeout(() => goToScreen(4), 600);
+    }
+  });
+  wrap.appendChild(heart);
+  setTimeout(() => { if (heart.parentNode) heart.remove(); }, dur * 1000);
+  setTimeout(spawnHearts, 400 + Math.random() * 300);
+}
+
+
+/* ==============================
+   HIDDEN NOTES
+============================== */
+function initNotes() {
+  notesOpened = 0;
+  document.getElementById('notes-progress').textContent = `0 / ${TOTAL_NOTES} opened`;
+  document.getElementById('notes-next-btn').style.display = 'none';
+  const grid = document.getElementById('notes-grid');
+  grid.innerHTML = '';
+  hiddenNotes.forEach((note, i) => {
+    const env = document.createElement('div');
+    env.className = 'note-envelope';
+    env.innerHTML = `<span class="env-icon">💌</span><div class="note-text">${note}</div>`;
+    env.addEventListener('click', () => {
+      if (env.classList.contains('opened')) return;
+      env.classList.add('opened');
+      notesOpened++;
+      document.getElementById('notes-progress').textContent = `${notesOpened} / ${TOTAL_NOTES} opened`;
+      if (notesOpened >= TOTAL_NOTES) {
+        setTimeout(() => {
+          const btn = document.getElementById('notes-next-btn');
+          btn.style.display = 'inline-block';
+          btn.style.animation = 'fadeIn 0.5s ease forwards';
+        }, 400);
+      }
+    });
+    grid.appendChild(env);
+  });
+}
+
+
+/* ==============================
+   FINAL QUESTION ANIMATION
+============================== */
+function initQuestion() {
+  const l1 = document.getElementById('q-line-1');
+  const l2 = document.getElementById('q-line-2');
+  const big = document.getElementById('q-big');
+  const btns = document.getElementById('answer-buttons');
+  noClickCount = 0;
+
+  [l1, l2, big, btns].forEach(el => { el.style.opacity = '0'; el.style.transform = 'translateY(18px)'; });
+
+  function reveal(el, delay) {
+    setTimeout(() => {
+      el.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+      el.style.opacity = '1';
+      el.style.transform = 'translateY(0)';
+    }, delay);
+  }
+
+  reveal(l1, 400);
+  reveal(l2, 1400);
+  reveal(big, 2600);
+  reveal(btns, 3600);
+}
+
+
+/* ==============================
+   YES / NO HANDLING
+============================== */
+function handleYes() {
+  launchConfetti();
+  goToScreen('yes');
+}
+
+function handleNo(btn) {
+  noClickCount++;
+  // Move NO button to a random position
+  const messages = [
+    "That's not an option 😌",
+    "Wrong button, try again.",
+    "Nope. Pick the other one.",
+    "I see you. Still no.",
+    "You're running out of excuses."
+  ];
+  btn.textContent = messages[Math.min(noClickCount - 1, messages.length - 1)] + " 😒";
+  const maxX = window.innerWidth * 0.3;
+  const maxY = 80;
+  const x = (Math.random() - 0.5) * maxX;
+  const y = (Math.random() - 0.5) * maxY;
+  btn.style.transform = `translate(${x}px, ${y}px)`;
+  btn.style.transition = 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)';
+}
+
+
+/* ==============================
+   FINAL PLAYLIST TOGGLE
+============================== */
+function toggleFinalPlaylist() {
+  const p = document.getElementById('final-playlist');
+  p.classList.toggle('revealed');
+}
+
+
+/* ==============================
+   CONFETTI
+============================== */
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const colors = ['#f4a7b9','#c2778a','#fce4ec','#6b3a4d','#ff8fab','#ffb3c6'];
+  const particles = Array.from({length: 120}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height - canvas.height,
+    r: Math.random() * 6 + 3,
+    d: Math.random() * 120 + 80,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    tilt: Math.random() * 10 - 10,
+    tiltAngle: 0,
+    tiltAngleInc: Math.random() * 0.07 + 0.05,
+    speed: Math.random() * 3 + 1.5
+  }));
+
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.tiltAngle += p.tiltAngleInc;
+      p.y += p.speed;
+      p.tilt = Math.sin(p.tiltAngle) * 12;
+      if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
+      ctx.beginPath();
+      ctx.lineWidth = p.r;
+      ctx.strokeStyle = p.color;
+      ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+      ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r * 2);
+      ctx.stroke();
+    });
+    frame++;
+    if (frame < 260) requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  draw();
+}
+</script>
+
+<!--
+========================================
+  HOW TO CUSTOMIZE — QUICK GUIDE
+========================================
+
+1. HER NAME
+   Search for: EDIT HER NAME HERE
+   Change "Ada" to her actual name (appears in 2 places)
+
+2. QUIZ QUESTIONS
+   Search for: EDIT QUESTIONS HERE
+   Edit the `quizQuestions` array in the <script> section.
+   Each question has: question text, 4 options, one marked correct: true
+   Add funny wrong-answer responses in the `wrong` field.
+
+3. CHAT MESSAGES
+   Search for: EDIT MESSAGES HERE
+   Edit the `chatMessages` array. Change text, adjust delays (in ms).
+   side: 'me' = right-side bubble, side: 'them' = left-side bubble.
+
+4. SPOTIFY PLAYLIST
+   Search for: EDIT PLAYLIST LINK HERE
+   Replace "PLAYLIST_ID" with your actual Spotify playlist ID.
+   Example: if your link is https://open.spotify.com/playlist/3Qm86...
+   Replace PLAYLIST_ID with: 3Qm86...
+   (This appears in TWO iframes — update both)
+
+5. HIDDEN NOTES
+   Search for: EDIT NOTES HERE
+   Edit the `hiddenNotes` array. 6 strings, one per envelope.
+
+6. FINAL MESSAGE
+   Search for: EDIT FINAL MESSAGE HERE
+   Change the text inside the final-message paragraph.
+
+7. IMAGES IN CHAT
+   Add an <img> bubble by inserting into chatMessages:
+   { side: 'me', text: '<img src="photo.jpg" style="width:160px;border-radius:12px">', delay: 9000 }
+   (Change textContent to innerHTML in initChat for images to render)
+
+========================================
+  HOW TO DEPLOY
+========================================
+
+NETLIFY (Easiest):
+1. Go to netlify.com → "Add new site" → "Deploy manually"
+2. Drag & drop this HTML file (or the folder it's in)
+3. Done — you get a live URL instantly. Share it!
+
+VERCEL:
+1. Install Vercel CLI: npm i -g vercel
+2. In the folder with this file, run: vercel
+3. Or: upload to GitHub, connect repo to vercel.com
+
+GITHUB PAGES (Free):
+1. Create a GitHub repo
+2. Upload this file as index.html
+3. Go to Settings → Pages → Deploy from main branch
+
+========================================
+  UPGRADE IDEAS
+========================================
+- Add real photos in the chat bubbles
+- Add a voice note button that plays a pre-recorded audio
+- Use localStorage to save progress if she comes back
+- Add a custom domain (yourname-to-hername.com)
+- Add a "replay" button at the end
+- Add real-time response — she clicks YES and it texts you 😄
+-->
+
+</body>
+</html>
